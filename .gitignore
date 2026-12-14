@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+decisions/
+manual_reviews/
+.env
+lender.db
+.idea/

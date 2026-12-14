@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Lender</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <!-- Sign in / register -->
+  <main id="auth-view" class="auth" hidden>
+    <div class="auth-card">
+      <div class="brand brand-lg"><span class="logo">◆</span> Agentic Lender</div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="login" role="tab">Sign in</button>
+        <button class="tab" data-tab="register" role="tab">Create account</button>
+      </div>
+
+      <form id="login-form" class="form" novalidate>
+        <label>Email <input name="email" type="email" autocomplete="email" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <p class="form-error" aria-live="polite"></p>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+
+      <form id="register-form" class="form" novalidate hidden>
+        <label>Full name <input name="full_name" autocomplete="name" required></label>
+        <label>Email <input name="email" type="email" autocomplete="email" required></label>
+        <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+          <small>At least 8 characters</small></label>
+        <p class="form-error" aria-live="polite"></p>
+        <button class="btn btn-primary" type="submit">Create account</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Dashboard -->
+  <div id="app-view" hidden>
+    <header class="navbar">
+      <div class="brand"><span class="logo">◆</span> Agentic Lender</div>
+      <nav class="nav-links"><span class="nav-title" id="nav-title">Dashboard</span></nav>
+      <div class="nav-user">
+        <span id="nav-name"></span>
+        <span id="nav-role" class="badge"></span>
+        <button id="logout" class="btn btn-ghost">Sign out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-head">
+        <div>
+          <h1 id="page-title">My applications</h1>
+          <p class="muted" id="page-sub"></p>
+        </div>
+        <button id="new-app-btn" class="btn btn-primary" hidden>+ New application</button>
+      </div>
+
+      <section id="stats" class="stats"></section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Applications</h2>
+          <div class="filters" id="admin-filters" hidden>
+            <input id="search" type="search" placeholder="Search name, email or ID">
+            <select id="decision-filter">
+              <option value="">All decisions</option>
+              <option value="APPROVED">Approved</option>
+              <option value="DENIED">Denied</option>
+              <option value="NONE">Needs review</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <p id="empty" class="empty" hidden></p>
+      </section>
+    </main>
+  </div>
+
+  <!-- New application dialog -->
+  <dialog id="app-dialog">
+    <form id="app-form" class="form" novalidate>
+      <div class="dialog-head">
+        <h2>New loan application</h2>
+        <button type="button" class="btn btn-ghost" data-close aria-label="Close">✕</button>
+      </div>
+
+      <fieldset>
+        <legend>Loan request</legend>
+        <div class="grid">
+          <label>Amount (USD) <input name="loan_amount" type="number" step="100" required></label>
+          <label>Term <select name="term_months" required></select></label>
+          <label class="span-2">Purpose <input name="purpose" placeholder="e.g. consolidate credit cards" required></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>About you</legend>
+        <div class="grid">
+          <label>First name <input name="first_name" autocomplete="given-name" required></label>
+          <label>Last name <input name="last_name" autocomplete="family-name" required></label>
+          <label>Date of birth <input name="date_of_birth" type="date" required></label>
+          <label>SSN <input name="ssn" inputmode="numeric" placeholder="123-45-6789" autocomplete="off" required></label>
+          <label class="span-2">Home address <input name="address" autocomplete="street-address" placeholder="42 Oak Street, Austin, TX 78701" required></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Income and debts</legend>
+        <div class="grid">
+          <label>Employer <input name="employer" required></label>
+          <label>Years with employer <input name="years_employed" type="number" min="0" step="0.5" required></label>
+          <label>Gross monthly income <input name="gross_monthly_income" type="number" min="0" step="50" required></label>
+          <label>Other monthly debt payments <input name="other_monthly_debt_payments" type="number" min="0" step="10" required></label>
+        </div>
+      </fieldset>
+
+      <p class="form-error" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Submit application</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Admin: case file review -->
+  <dialog id="review-dialog" class="review-dialog">
+    <div class="dialog-head">
+      <div>
+        <h2 id="review-title">Case file</h2>
+        <p class="muted" id="review-sub"></p>
+      </div>
+      <button type="button" class="btn btn-ghost" data-close aria-label="Close">✕</button>
+    </div>
+    <div id="review-body" class="review-body"></div>
+
+    <form id="decision-form" class="form decision-form" novalidate>
+      <h3>Your decision</h3>
+      <p class="muted" id="decision-meta"></p>
+      <div class="decision-choice" role="radiogroup">
+        <label class="choice choice-approve"><input type="radio" name="decision" value="APPROVED" required> Approve</label>
+        <label class="choice choice-deny"><input type="radio" name="decision" value="DENIED"> Deny</label>
+      </div>
+      <label>Reasons <small>One per line. The applicant sees these on their dashboard.</small>
+        <textarea name="reasons" rows="5" required></textarea>
+      </label>
+      <p class="form-error" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save decision</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
